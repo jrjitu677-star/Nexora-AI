@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexora AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090912;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:20px;text-align:center;
+ background:#151326;border-bottom:1px solid #393052;
+ color:#c5a3ff;font-size:25px;font-weight:bold;
+}
+main{
+ max-width:700px;margin:auto;padding:20px;
+}
+#chat{
+ height:65vh;overflow-y:auto;
+ padding:15px;background:#11111d;
+ border:1px solid #393052;border-radius:15px;
+}
+.msg{
+ padding:12px 15px;margin:12px 0;
+ border-radius:12px;line-height:1.5;
+ white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.user{background:#51318c;margin-left:35px}
+.ai{background:#242235;margin-right:35px}
+form{display:flex;gap:8px;margin-top:15px}
+input{
+ flex:1;min-width:0;padding:15px;
+ border-radius:10px;border:1px solid #62478e;
+ background:#191827;color:white;font-size:16px;
+}
+button{
+ padding:14px 20px;border:0;border-radius:10px;
+ background:#8b5cf6;color:white;font-weight:bold;
+}
+button:disabled{opacity:.5}
+</style>
+</head>
+<body>
+<header>✦ NEXORA AI</header>
+<main>
+ <div id="chat">
+  <div class="msg ai">Hello! I am Nexora AI. How can I help you?</div>
+ </div>
+ <form id="form">
+  <input id="message" placeholder="Ask Nexora anything..." required>
+  <button id="send">Send</button>
+ </form>
+</main>
+<script>
+const API="https://nexora-ai-c82i.onrender.com/chat";
+const chat=document.getElementById("chat");
+const form=document.getElementById("form");
+const input=document.getElementById("message");
+const send=document.getElementById("send");
+
+form.addEventListener("submit",async(e)=>{
+ e.preventDefault();
+ const message=input.value.trim();
+ if(!message)return;
+
+ addMessage(message,"user");
+ input.value="";
+ send.disabled=true;
+ send.textContent="...";
+
+ const loading=addMessage("Thinking...","ai");
+
+ try{
+  const response=await fetch(API,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message})
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"Request failed");
+  loading.textContent=data.reply||"No reply received.";
+ }catch(error){
+  loading.textContent="Error: "+error.message;
+ }finally{
+  send.disabled=false;
+  send.textContent="Send";
+  chat.scrollTop=chat.scrollHeight;
+ }
+});
+
+function addMessage(text,type){
+ const div=document.createElement("div");
+ div.className="msg "+type;
+ div.textContent=text;
+ chat.appendChild(div);
+ chat.scrollTop=chat.scrollHeight;
+ return div;
+}
+</script>
+</body>
+</html>
